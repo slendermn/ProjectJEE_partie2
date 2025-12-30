@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true # Permet de détecter les services via Eureka
+          lower-case-service-id: true
+      routes:
+        # --- Route vers Microservice Commandes ---
+        - id: r_commandes
+          uri: lb://MICROSERVICE-COMMANDES  # lb = Load Balancer (utilise Eureka)
+          predicates:
+            - Path=/api/commandes/** # Si l'URL commence par /api/commandes
+          filters:
+            - StripPrefix=1                 # Enlève "/api/commandes" avant d'envoyer (ajustez selon votre besoin)
+            # Si votre controller répond sur /commandes, utilisez StripPrefix=1 pour enlever juste "/api"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
